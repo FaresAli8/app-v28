@@ -1,0 +1,673 @@
+[versions]
+agp = "8.2.0"
+kotlin = "1.9.20"
+coreKtx = "1.12.0"
+lifecycleRuntimeKtx = "2.7.0"
+activityCompose = "1.8.2"
+composeBom = "2024.02.00"
+
+[libraries]
+androidx.core.ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx.lifecycle.runtime.ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }
+androidx.activity.compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
+androidx.compose.bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx.compose.ui = { group = "androidx.compose.ui", name = "ui" }
+androidx.compose.ui.graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
+androidx.compose.ui.tooling.preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+androidx.compose.material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx.compose.material.icons = { group = "androidx.compose.material", name = "material-icons-extended" }
+androidx.lifecycle.viewmodel.compose = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycleRuntimeKtx" }
+
+[plugins]
+android.application = { id = "com.android.application", version.ref = "agp" }
+kotlin.android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+
+---FILE: settings.gradle.kts---
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "ProCalculator"
+include(":app")
+
+---FILE: build.gradle.kts---
+// Root build.gradle.kts
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.android) apply false
+}
+
+---FILE: app/build.gradle.kts---
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+}
+
+android {
+    namespace = "com.example.calculator"
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "com.example.calculator"
+        minSdk = 24
+        targetSdk = 34
+        versionCode = 1
+        versionName = "1.0"
+        
+        vectorDrawables {
+            useSupportLibrary = true
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+    buildFeatures {
+        compose = true
+    }
+    composeOptions {
+        kotlinCompilerExtensionVersion = "1.5.14"
+    }
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+}
+
+dependencies {
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material.icons)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+}
+
+---FILE: app/src/main/AndroidManifest.xml---
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.NoTitleBar"
+        tools:targetApi="31">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+
+---FILE: app/src/main/res/xml/data_extraction_rules.xml---
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="user" path="."/>
+        <include domain="database" path="."/>
+        <include domain="sharedpref" path="."/>
+        <include domain="external" path="."/>
+    </cloud-backup>
+    <device-transfer>
+        <include domain="user" path="."/>
+        <include domain="database" path="."/>
+        <include domain="sharedpref" path="."/>
+        <include domain="external" path="."/>
+    </device-transfer>
+</data-extraction-rules>
+
+---FILE: app/src/main/res/xml/backup_rules.xml---
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <include domain="sharedpref" path="."/>
+    <include domain="database" path="."/>
+</full-backup-content>
+
+---FILE: app/src/main/res/drawable/ic_launcher.xml---
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF333333"
+        android:pathData="M0,0h108v108h-108z"/>
+    <path
+        android:fillColor="#FF2196F3"
+        android:pathData="M34,24h40v60h-40z"/>
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,34 L54,74 M39,54 L69,54"
+        android:strokeWidth="4"
+        android:strokeColor="#FFFFFFFF"/>
+</vector>
+
+---FILE: app/src/main/res/values/strings.xml---
+<resources>
+    <string name="app_name">Pro Calculator</string>
+    <string name="history">History</string>
+    <string name="clear_history">Clear History</string>
+    <string name="no_history">No history yet</string>
+</resources>
+
+---FILE: app/src/main/res/values-ar/strings.xml---
+<resources>
+    <string name="app_name">الحاسبة الاحترافية</string>
+    <string name="history">السجل</string>
+    <string name="clear_history">مسح السجل</string>
+    <string name="no_history">لا يوجد سجل</string>
+</resources>
+
+---FILE: app/src/main/java/com/example/calculator/MathEngine.kt---
+package com.example.calculator
+
+import java.util.Stack
+import kotlin.math.pow
+import kotlin.math.sqrt
+
+// A robust math engine using Shunting-yard algorithm
+object MathEngine {
+
+    fun evaluate(expression: String): Double {
+        if (expression.isBlank()) return 0.0
+        // Normalize
+        val sanitized = expression
+            .replace("×", "*")
+            .replace("÷", "/")
+            .replace("−", "-")
+            .replace("√", "sqrt")
+        
+        val tokens = tokenize(sanitized)
+        val rpn = shuntingYard(tokens)
+        return evaluateRPN(rpn)
+    }
+
+    private fun tokenize(expression: String): List<String> {
+        val tokens = mutableListOf<String>()
+        var i = 0
+        while (i < expression.length) {
+            val c = expression[i]
+            when {
+                c.isWhitespace() -> i++
+                c.isDigit() || c == '.' -> {
+                    val sb = StringBuilder()
+                    while (i < expression.length && (expression[i].isDigit() || expression[i] == '.')) {
+                        sb.append(expression[i])
+                        i++
+                    }
+                    tokens.add(sb.toString())
+                }
+                c == '(' || c == ')' || c == '+' || c == '-' || c == '*' || c == '/' || c == '^' || c == '%' -> {
+                    tokens.add(c.toString())
+                    i++
+                }
+                expression.startsWith("sqrt", i) -> {
+                    tokens.add("sqrt")
+                    i += 4
+                }
+                else -> i++
+            }
+        }
+        return tokens
+    }
+
+    private fun shuntingYard(tokens: List<String>): List<String> {
+        val outputQueue = mutableListOf<String>()
+        val operatorStack = Stack<String>()
+        
+        val precedence = mapOf(
+            "+" to 2, "-" to 2,
+            "*" to 3, "/" to 3, "%" to 3,
+            "^" to 4, "sqrt" to 4
+        )
+
+        for (token in tokens) {
+            if (token.first().isDigit() || (token.length > 1 && token.first() == '.')) {
+                outputQueue.add(token)
+            } else if (token == "sqrt") {
+                operatorStack.push(token)
+            } else if (token == "(") {
+                operatorStack.push(token)
+            } else if (token == ")") {
+                while (operatorStack.isNotEmpty() && operatorStack.peek() != "(") {
+                    outputQueue.add(operatorStack.pop())
+                }
+                if (operatorStack.isNotEmpty() && operatorStack.peek() == "(") {
+                    operatorStack.pop()
+                }
+                if (operatorStack.isNotEmpty() && operatorStack.peek() == "sqrt") {
+                    outputQueue.add(operatorStack.pop())
+                }
+            } else if (precedence.containsKey(token)) {
+                while (operatorStack.isNotEmpty() && operatorStack.peek() != "(" &&
+                    (precedence[operatorStack.peek()] ?: 0) >= (precedence[token] ?: 0)) {
+                    outputQueue.add(operatorStack.pop())
+                }
+                operatorStack.push(token)
+            }
+        }
+        while (operatorStack.isNotEmpty()) {
+            outputQueue.add(operatorStack.pop())
+        }
+        return outputQueue
+    }
+
+    private fun evaluateRPN(tokens: List<String>): Double {
+        val stack = Stack<Double>()
+        
+        for (token in tokens) {
+            if (token.first().isDigit() || (token.length > 1 && token.first() == '.')) {
+                stack.push(token.toDoubleOrNull() ?: 0.0)
+            } else {
+                if (stack.isEmpty()) throw IllegalArgumentException("Invalid expression")
+                
+                // Handle unary/single operand operators
+                if (token == "sqrt") {
+                    val a = stack.pop()
+                    stack.push(sqrt(a))
+                    continue
+                }
+
+                // Handle binary operators
+                if (stack.size < 2) {
+                     // Could implement unary minus here if needed, 
+                     // but simplified for robustness
+                     throw IllegalArgumentException("Invalid format") 
+                }
+                val b = stack.pop()
+                val a = stack.pop()
+                
+                when (token) {
+                    "+" -> stack.push(a + b)
+                    "-" -> stack.push(a - b)
+                    "*" -> stack.push(a * b)
+                    "/" -> stack.push(a / b)
+                    "^" -> stack.push(a.pow(b))
+"%" .> stack.push(a * (b / 100.0)) // treating a % b as remainder usually, but calc standard is percentage logic often. Standard calc: 100 + 10% = 110? Or modulus? Simple implementation here.
+                    else -> throw IllegalArgumentException("Unknown operator")
+                }
+            }
+        }
+        return if (stack.isNotEmpty()) stack.pop() else 0.0
+    }
+}
+
+---FILE: app/src/main/java/com/example/calculator/CalculatorViewModel.kt---
+package com.example.calculator
+
+import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import java.text.DecimalFormat
+
+data class CalculatorState(
+    val expression: String = "",
+    val result: String = "",
+    val history: List<String> = emptyList(),
+    val isHistoryVisible: Boolean = false
+)
+
+sealed class CalculatorEvent {
+    data class Input(val char: String) : CalculatorEvent()
+    object Clear : CalculatorEvent()
+    object Delete : CalculatorEvent()
+    object Calculate : CalculatorEvent()
+    object ToggleHistory : CalculatorEvent()
+    object ClearHistory : CalculatorEvent()
+    data class UseHistoryItem(val item: String) : CalculatorEvent()
+}
+
+class CalculatorViewModel : ViewModel() {
+private val .state = MutableStateFlow(CalculatorState())
+    val state: StateFlow<CalculatorState> = _state.asStateFlow()
+
+    private val decimalFormat = DecimalFormat("#.##########")
+
+    fun onEvent(event: CalculatorEvent) {
+        when (event) {
+            is CalculatorEvent.Input -> {
+                _state.update { 
+                    it.copy(expression = it.expression + event.char) 
+                }
+            }
+            CalculatorEvent.Clear -> {
+.state.update { it.copy(expression = "", result = "") }
+            }
+            CalculatorEvent.Delete -> {
+                _state.update { 
+                    if (it.expression.isNotEmpty()) {
+                        it.copy(expression = it.expression.dropLast(1))
+                    } else it
+                }
+            }
+            CalculatorEvent.Calculate -> calculate()
+            CalculatorEvent.ToggleHistory -> {
+.state.update { it.copy(isHistoryVisible = !it.isHistoryVisible) }
+            }
+            CalculatorEvent.ClearHistory -> {
+.state.update { it.copy(history = emptyList()) }
+            }
+            is CalculatorEvent.UseHistoryItem -> {
+                // Extract result from history string (e.g. "2+2 = 4")
+                val parts = event.item.split("=")
+                if (parts.size > 1) {
+                    val resultVal = parts[1].trim()
+                    _state.update { 
+                        it.copy(expression = it.expression + resultVal, isHistoryVisible = false) 
+                    }
+                }
+            }
+        }
+    }
+
+    private fun calculate() {
+        val expr = _state.value.expression
+        if (expr.isEmpty()) return
+
+        try {
+            val resultVal = MathEngine.evaluate(expr)
+            val formattedResult = decimalFormat.format(resultVal)
+            
+            // Add to history
+            val historyItem = "$expr = $formattedResult"
+            val newHistory = _state.value.history.toMutableList().apply { 
+                add(0, historyItem) 
+                if (size > 20) removeLast()
+            }
+
+            _state.update { 
+                it.copy(
+                    result = formattedResult,
+                    history = newHistory,
+                    expression = formattedResult // Auto-update expression to result for chaining
+                ) 
+            }
+        } catch (e: Exception) {
+.state.update { it.copy(result = "Error") }
+        }
+    }
+}
+
+---FILE: app/src/main/java/com/example/calculator/MainActivity.kt---
+package com.example.calculator
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Backspace
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+class MainActivity : ComponentActivity() {
+    private val viewModel: CalculatorViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    primary = Color(0xFF2196F3),
+                    secondary = Color(0xFF03DAC6),
+                    background = Color(0xFF121212),
+                    surface = Color(0xFF1E1E1E),
+                    onBackground = Color.White,
+                    onSurface = Color.White
+                )
+            ) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    val state by viewModel.state.collectAsState()
+                    CalculatorScreen(state = state, onEvent = viewModel::onEvent)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun CalculatorScreen(
+    state: CalculatorState,
+    onEvent: (CalculatorEvent) -> Unit
+) {
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        
+        // History Toggle Button
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+# BROKEN NESTED LINE:             IconButton(onClick = { onEvent(CalculatorEvent.ToggleHistory) }) { (Use flat aliases only)
+                Icon(Icons.Default.History, contentDescription = "History", tint = MaterialTheme.colorScheme.primary)
+            }
+        }
+
+        // History Overlay
+        AnimatedVisibility(
+            visible = state.isHistoryVisible,
+            enter = expandVertically(),
+            exit = shrinkVertically()
+        ) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+                    .padding(bottom = 8.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+            ) {
+                Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(stringResource(R.string.history), fontWeight = FontWeight.Bold)
+# BROKEN NESTED LINE:                         TextButton(onClick = { onEvent(CalculatorEvent.ClearHistory) }) { (Use flat aliases only)
+Text(stringResource(R.string.clear.history), color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                    if (state.history.isEmpty()) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+Text(stringResource(R.string.no.history), color = Color.Gray)
+                        }
+                    } else {
+                        LazyColumn(modifier = Modifier.fillMaxSize()) {
+                            items(state.history) { item ->
+                                Text(
+                                    text = item,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onEvent(CalculatorEvent.UseHistoryItem(item)) }
+                                        .padding(12.dp),
+                                    fontSize = 18.sp
+                                )
+                                Divider(color = Color.Gray.copy(alpha = 0.2f))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Display Area
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.Bottom,
+            horizontalAlignment = Alignment.End
+        ) {
+            Text(
+                text = state.expression,
+                fontSize = 48.sp,
+                lineHeight = 48.sp,
+                textAlign = TextAlign.End,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = state.result,
+                fontSize = 32.sp,
+                textAlign = TextAlign.End,
+                color = MaterialTheme.colorScheme.secondary,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // Buttons Grid
+        val buttons = listOf(
+            listOf("C", "(", ")", "÷"),
+            listOf("7", "8", "9", "×"),
+            listOf("4", "5", "6", "−"),
+            listOf("1", "2", "3", "+"),
+            listOf("0", ".", "√", "^"),
+            listOf("%", "DEL", "=")
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            buttons.forEach { row ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    row.forEach { label ->
+                        val isOp = label in listOf("÷", "×", "−", "+", "^", "√", "%", "=", "C", "(", ")")
+                        val isEq = label == "="
+                        val isDel = label == "DEL"
+
+                        ButtonKey(
+                            label = label,
+                            modifier = Modifier.weight(if (isEq) 2f else 1f).aspectRatio(if(isEq) 2f else 1f),
+                            backgroundColor = when {
+                                isEq -> MaterialTheme.colorScheme.primary
+                                isDel -> MaterialTheme.colorScheme.errorContainer
+                                isOp -> MaterialTheme.colorScheme.surfaceVariant
+                                else -> MaterialTheme.colorScheme.surface
+                            },
+                            textColor = when {
+                                isEq -> Color.White
+                                isDel -> MaterialTheme.colorScheme.onErrorContainer
+                                isOp -> MaterialTheme.colorScheme.primary
+                                else -> MaterialTheme.colorScheme.onSurface
+                            },
+                            onClick = {
+                                when (label) {
+                                    "C" -> onEvent(CalculatorEvent.Clear)
+                                    "DEL" -> onEvent(CalculatorEvent.Delete)
+                                    "=" -> onEvent(CalculatorEvent.Calculate)
+                                    "÷" -> onEvent(CalculatorEvent.Input("/"))
+                                    "×" -> onEvent(CalculatorEvent.Input("*"))
+                                    "−" -> onEvent(CalculatorEvent.Input("-"))
+                                    "√" -> onEvent(CalculatorEvent.Input("sqrt("))
+                                    else -> onEvent(CalculatorEvent.Input(label))
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ButtonKey(
+    label: String,
+    modifier: Modifier = Modifier,
+    backgroundColor: Color,
+    textColor: Color,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(backgroundColor)
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        if (label == "DEL") {
+            Icon(Icons.Default.Backspace, contentDescription = "Delete", tint = textColor)
+        } else {
+            Text(
+                text = label,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Medium,
+                color = textColor
+            )
+        }
+    }
+}
+
+---FILE: PROJECT_INFO.json---
+{
+  "description": "Professional Scientific Calculator with Arabic support, History, Dark Mode, and Expression Parsing.",
+  "features": ["Basic Math", "Scientific Functions", "History", "Dark Mode", "Arabic UI"],
+  "tech_stack": ["Kotlin", "Jetpack Compose", "ViewModel", "Flow"],
+  "compatibility": "Android 7.0 (API 24) +"
+}
